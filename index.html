@@ -476,11 +476,17 @@ family of EdDSA cryptosuites given in [[[#EdDSASuiteTable]]].
               <td>`eddsa-jcs-2022`</td>
               <td>JCS</td>
               <td>Edwards-Curve Digital Signature Algorithm (EdDSA) [[RFC8032]], using the 
-`Ed25519` variant (Pure EdDSA)s</td>
+`Ed25519` variant (Pure EdDSA)</td>
               <td>SHA-256</td>
             </tr>
           </tbody>
         </table>
+        <p>
+The `eddsa-jcs-2022` cryptosuite sets the |injectContext| and |hoistContext|
+parameters of [[[VC-DATA-INTEGRITY-1.1#CryptosuiteCommonAlgorithms]]] to
+`true`. The `eddsa-rdfc-2022` cryptosuite leaves both parameters at their
+default value of `false`.
+        </p>
 
       </section>
 
@@ -506,9 +512,9 @@ If |options|.|type| does not equal `DataIntegrityProof`, return |cryptosuite|.
 If |options|.|cryptosuite| is `eddsa-rdfc-2022` or `eddsa-jcs-2022` then:
             <ol class="algorithm">
               <li>
-Set the values of the parameters `canonScheme`, `hashName`, `sigFunc`, 
-`verifyFunc`, and `proofEncoding` as indicated in [[[#EdDSA-Cryptosuites]]] and
-[[[#EdDSASuiteTable]]].
+Set the values of the parameters `canonScheme`, `hashName`, `sigFunc`,
+`verifyFunc`, `proofEncoding`, `injectContext`, and `hoistContext` as indicated
+in [[[#EdDSA-Cryptosuites]]] and [[[#EdDSASuiteTable]]].
               </li>
               <li>
 Set |cryptosuite|.|createProof| to the algorithm in Section
@@ -1783,12 +1789,17 @@ compute the Ed25519 signature, and then base58-btc encode the signature.
         data-include="TestVectors/eddsa-jcs-2022/sigBTC58JCS.txt" data-include-format="text"></pre>
 
         <p>
-Assemble the signed credential with the following two steps:
+Assemble the signed credential with the following three steps:
 	</p>
         <ol>
           <li>
 Add the <code>proofValue</code> field with the previously computed base58-btc
 value to the proof options document.
+          </li>
+          <li>
+Set the proof options <code>@context</code> field to the value of the
+<var>unsecuredDocument.@context</var>, since `eddsa-jcs-2022` sets
+|injectContext| to `true`.
           </li>
           <li>
 Set the <code>proof</code> field of the credential to the augmented proof
