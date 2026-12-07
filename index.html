@@ -1968,6 +1968,80 @@ option document.
         data-include="TestVectors/eddsa-rdfc-2026/signedEd448RDFC.json" data-include-format="text"></pre>
       </section>
       <section>
+        <h3>Enhanced Example for Representation: eddsa-rdfc-2026</h3>
+        <p>
+Here we again go through the steps of creating a credential signed with
+`eddsa-rdfc-2026`, but with a more complicated input document. The
+representation of the public key and the representation of the private key
+are shown below.
+        </p>
+        <pre class="example nohighlight" title="Ed448 Private and Public keys for Signature">
+{
+  publicKeyMultibase: "z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm",
+  secretKeyMultibase: "z6q1RP2QoyVweucgWynhBDap2TCiGbDDZVSze2V5sy1Xhmmzei2YuoKbDdu4E9V6rwaV7K4vqX98ARfFde"
+}
+        </pre>
+
+        <p>
+Signing begins with a credential without an attached proof, which is converted
+to canonical form, and then hashed with SHA-512, as shown in the following
+three examples.
+        </p>
+
+        <pre class="example nohighlight" title="Employment Authorization Credential without Proof" data-include="TestVectors/employmentAuth.json"
+        data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Canonical Employment Authorization Credential without Proof" data-include="TestVectors/eddsa-rdfc-2026/employ/canonDocEd448RDFC.txt"
+        data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="SHA-512 Hash of Canonical Employment Authorization Credential without Proof (hex)"
+        data-include="TestVectors/eddsa-rdfc-2026/employ/docHashEd448RDFC.txt" data-include-format="text"></pre>
+
+        <p>
+The next step is to take the proof options document, convert it to canonical
+form, and obtain its SHA-512 hash, as shown in the next three examples.
+        </p>
+
+        <pre class="example nohighlight" title="Proof Options Document"
+        data-include="TestVectors/eddsa-rdfc-2026/employ/proofConfigEd448RDFC.json" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Canonical Proof Options Document"
+        data-include="TestVectors/eddsa-rdfc-2026/employ/proofCanonEd448RDFC.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="SHA-512 Hash of Canonical Proof Options Document (hex)"
+        data-include="TestVectors/eddsa-rdfc-2026/employ/proofHashEd448RDFC.txt" data-include-format="text"></pre>
+
+        <p>
+Finally, we concatenate the hash of the proof options followed by the hash of
+the credential without proof, use the private key with the combined hash to
+compute the Ed448 signature, and then base58-btc encode the signature.
+        </p>
+
+        <pre class="example nohighlight" title="Combine hashes of Proof Options and Credential (hex)"
+        data-include="TestVectors/eddsa-rdfc-2026/employ/combinedHashEd448RDFC.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Ed448 Signature of Combined Hashes (hex)"
+        data-include="TestVectors/eddsa-rdfc-2026/employ/sigHexEd448RDFC.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Ed448 Signature of Combined Hashes base58-btc"
+        data-include="TestVectors/eddsa-rdfc-2026/employ/sigBTC58Ed448RDFC.txt" data-include-format="text"></pre>
+
+        <p>Assemble the signed credential with the following two steps:</p>
+        <ol>
+          <li>
+Add the <code>proofValue</code> field with the previously computed base58-btc
+value to the proof options document.
+          </li>
+          <li>
+Set the <code>proof</code> field of the credential to the augmented proof
+option document.
+          </li>
+        </ol>
+
+        <pre class="example nohighlight" title="Signed Employment Authorization Credential"
+        data-include="TestVectors/eddsa-rdfc-2026/employ/signedEd448RDFC.json" data-include-format="text"></pre>
+      </section>
+      <section>
         <h3>Representation: eddsa-jcs-2026</h3>
         <p>
 The signer needs to generate an Ed448 private/public key pair with the private
