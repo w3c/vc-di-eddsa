@@ -287,10 +287,14 @@ base-58-btc prefix (`z`), as defined in the
 [[[CID]]]. For the `eddsa-rdfc-2022` and `eddsa-jcs-2022` cryptosuites, a
 Multibase-encoded Ed25519 256-bit public key value follows, as defined in the
 <a data-cite="CID#Multikey">Multikey section</a> of
-[[[CID]]]. For the `eddsa-rdfc-2026` and `eddsa-jcs-2026` cryptosuites, a
-Multibase-encoded Ed448 456-bit (57-byte) public key value follows, prefixed
-with the `ed448-pub` Multicodec header `0x1203` [[MULTICODEC]], which is
-encoded as the two bytes `0x8324`. Any other encoding MUST NOT be allowed.
+[[[CID]]]. For the `eddsa-rdfc-2026` and `eddsa-jcs-2026` cryptosuites, the
+encoding of an Ed448 456-bit public key MUST start with the two-byte prefix
+`0x8324` (the varint expression of `0x1203`, the `ed448-pub` Multicodec value
+[[MULTICODEC]]), followed by the 57-byte public key data. The resulting 59-byte
+value MUST then be encoded using the base-58-btc alphabet, according to the
+<a data-cite="CID#multibase-0">Multibase section</a> of [[[CID]]], and then
+prepended with the base-58-btc Multibase header (`z`). Any other encoding MUST
+NOT be allowed.
           </p>
 
           <p class="advisement">
@@ -358,10 +362,20 @@ base-58-btc prefix (`z`), as defined in the
 [[[CID]]]. For the `eddsa-rdfc-2022` and `eddsa-jcs-2022` cryptosuites, a
 Multibase-encoded Ed25519 256-bit secret key value follows, as defined in the
 <a data-cite="CID#Multikey">Multikey section</a> of
-[[[CID]]]. For the `eddsa-rdfc-2026` and `eddsa-jcs-2026` cryptosuites, a
-Multibase-encoded Ed448 456-bit (57-byte) secret key value follows, prefixed
-with the `ed448-priv` Multicodec header `0x1311` [[MULTICODEC]], which is
-encoded as the two bytes `0x9126`. Any other encoding MUST NOT be allowed.
+[[[CID]]]. For the `eddsa-rdfc-2026` and `eddsa-jcs-2026` cryptosuites, the
+encoding of an Ed448 456-bit secret key MUST start with the two-byte prefix
+`0x9126` (the varint expression of `0x1311`, the `ed448-priv` Multicodec value
+[[MULTICODEC]]), followed by the 57-byte secret key data. The resulting 59-byte
+value MUST then be encoded using the base-58-btc alphabet, according to the
+<a data-cite="CID#multibase-0">Multibase section</a> of [[[CID]]], and then
+prepended with the base-58-btc Multibase header (`z`). Any other encoding MUST
+NOT be allowed.
+          </p>
+
+          <p class="note">
+The <a data-cite="CID#Multikey">Multikey section</a> of [[[CID]]] does not
+define header values for Ed448 keys. As permitted by that section, this
+specification defines the Ed448 public and secret key header values above.
           </p>
 
           <p class="advisement">
