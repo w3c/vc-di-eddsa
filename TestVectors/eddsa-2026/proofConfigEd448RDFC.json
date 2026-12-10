@@ -1,11 +1,11 @@
 {
   "type": "DataIntegrityProof",
-  "cryptosuite": "eddsa-rdfc-2026",
+  "cryptosuite": "eddsa-2026",
   "created": "2026-12-07T18:00:00Z",
   "verificationMethod": "did:key:z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm#z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm",
   "proofPurpose": "assertionMethod",
   "@context": [
     "https://www.w3.org/ns/credentials/v2",
-    "https://w3id.org/citizenship/v4rc1"
+    "https://www.w3.org/ns/credentials/examples/v2"
   ]
 }

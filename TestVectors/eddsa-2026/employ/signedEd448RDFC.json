@@ -37,10 +37,10 @@
   "validUntil": "2029-12-03T00:00:00Z",
   "proof": {
     "type": "DataIntegrityProof",
-    "cryptosuite": "eddsa-rdfc-2026",
+    "cryptosuite": "eddsa-2026",
     "created": "2026-12-07T18:00:00Z",
     "verificationMethod": "did:key:z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm#z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm",
     "proofPurpose": "assertionMethod",
-    "proofValue": "z5WE3GjvRfz5CHdx7ZzhBapi6ykeozcqyH9TpZoZJBRxgcVMupVbF41zmUjSTyr1ycVmH6Vbh76HweypyW6uL7Ebz8SsBFvyZMuEAiKyDvrao6oABhYqQpZEjgmK7CQhRKa1RCaD6Yxrji1WsN1DD8cm1W6v3"
+    "proofValue": "zCHp4qodwH14UTgqUHVBrC4wnS9AYqeNUPhPv1LMGB6MN6H2Z5gBpvXiw5j18HA2igyBwExygtbwbFkXYV1fVckQS29Kw7e2JGNqeK6FUyGFCnD84ngwbQQ2EjT42MDNdhG87qNwGXr654DJXcWPj9KQcbV8T"
   }
 }
