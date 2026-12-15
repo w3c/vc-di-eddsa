@@ -1,0 +1,5 @@
+_:c14n0 <http://purl.org/dc/terms/created> "2026-12-07T18:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+_:c14n0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/security#DataIntegrityProof> .
+_:c14n0 <https://w3id.org/security#cryptosuite> "eddsa-2026"^^<https://w3id.org/security#cryptosuiteString> .
+_:c14n0 <https://w3id.org/security#proofPurpose> <https://w3id.org/security#assertionMethod> .
+_:c14n0 <https://w3id.org/security#verificationMethod> <did:key:z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm#z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm> .

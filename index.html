@@ -108,6 +108,12 @@
             publisher: "Cryptology ePrint Archive, Paper 2020/823",
             date: "2020",
             href: "https://eprint.iacr.org/2020/823"
+          },
+          "NIST-SP-800-57-Part-1": {
+            title: "Recommendation for Key Management: Part 1 – General (NIST SP 800-57 Part 1 Rev. 6, Initial Public Draft)",
+            href: "https://csrc.nist.gov/pubs/sp/800/57/pt1/r6/ipd",
+            publisher: "National Institute of Standards and Technology",
+            date: "December 2025"
           }
         },
         xref: ["INFRA", "VC-DATA-MODEL-2.0", "VC-DATA-INTEGRITY-1.1"],
@@ -172,8 +178,8 @@ ol.algorithm li:before {
     <section id="abstract">
       <p>
 This specification describes Data Integrity cryptographic suites for use when
-creating or verifying a digital signature using the the Ed25519 instantiation
-of the Edwards-Curve Digital Signature Algorithm (EdDSA).
+creating or verifying a digital signature using the Ed25519 or Ed448
+instantiations of the Edwards-Curve Digital Signature Algorithm (EdDSA).
       </p>
     </section>
 
@@ -193,8 +199,8 @@ if that is not possible.
     <section>
       <h2>Introduction</h2>
       <p>
-This specification defines a cryptographic suite for the purpose of creating,
-verifying proofs for Ed25519 EdDSA signatures in conformance with the
+This specification defines cryptographic suites for the purpose of creating
+and verifying proofs for Ed25519 and Ed448 EdDSA signatures in conformance with the
 Data Integrity [[VC-DATA-INTEGRITY]] specification. The approach is
 accepted by the U.S. National Institute of Standards in the latest [[FIPS-186-5]]
 publication and meets U.S. Federal Information Processing requirements when
@@ -278,16 +284,26 @@ suites defined in this specification.
 The `publicKeyMultibase` value of the verification method MUST start with the
 base-58-btc prefix (`z`), as defined in the
 <a data-cite="CID#multibase-0">Multibase section</a> of
-[[[CID]]]. A Multibase-encoded Ed25519 256-bit public key value
-follows, as defined in the
+[[[CID]]]. For the `eddsa-rdfc-2022` and `eddsa-jcs-2022` cryptosuites, a
+Multibase-encoded Ed25519 256-bit public key value follows, as defined in the
 <a data-cite="CID#Multikey">Multikey section</a> of
-[[[CID]]]. Any other encoding MUST NOT be allowed.
+[[[CID]]]. For the `eddsa-2026` and `eddsa-jcs-2026` cryptosuites, the
+encoding of an Ed448 456-bit public key MUST start with the two-byte prefix
+`0x8324` (the varint expression of `0x1203`, the `ed448-pub` Multicodec value
+[[MULTICODEC]]), followed by the 57-byte public key data. The resulting 59-byte
+value MUST then be encoded using the base-58-btc alphabet, according to the
+<a data-cite="CID#multibase-0">Multibase section</a> of [[[CID]]], and then
+prepended with the base-58-btc Multibase header (`z`). Any other encoding MUST
+NOT be allowed.
           </p>
 
           <p class="advisement">
 Developers are advised to not accidentally publish a representation of a private
-key. Implementations of this specification will raise errors if they encounter a
-Multikey prefix value other than `0xed01` in a `publicKeyMultibase` value.
+key. Implementations of the `eddsa-rdfc-2022` and `eddsa-jcs-2022` cryptosuites
+will raise errors if they encounter a Multikey prefix value other than `0xed01`
+in a `publicKeyMultibase` value. Implementations of the `eddsa-2026` and
+`eddsa-jcs-2026` cryptosuites will raise errors if they encounter a Multikey
+prefix value other than `0x8324` in a `publicKeyMultibase` value.
           </p>
 
           <pre class="example nohighlight"
@@ -329,14 +345,37 @@ Multikey prefix value other than `0xed01` in a `publicKeyMultibase` value.
 }
           </pre>
 
+          <pre class="example nohighlight"
+            title="An Ed448 public key encoded as a Multikey">
+{
+  "id": "https://example.com/issuer/123#key-1",
+  "type": "Multikey",
+  "controller": "https://example.com/issuer/123",
+  "publicKeyMultibase": "z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm"
+}
+          </pre>
+
           <p>
 The `secretKeyMultibase` value of the verification method MUST start with the
 base-58-btc prefix (`z`), as defined in the
 <a data-cite="CID#multibase-0">Multibase section</a> of
-[[[CID]]]. A Multibase-encoded Ed25519 256-bit secret key value
-follows, as defined in the
+[[[CID]]]. For the `eddsa-rdfc-2022` and `eddsa-jcs-2022` cryptosuites, a
+Multibase-encoded Ed25519 256-bit secret key value follows, as defined in the
 <a data-cite="CID#Multikey">Multikey section</a> of
-[[[CID]]]. Any other encoding MUST NOT be allowed.
+[[[CID]]]. For the `eddsa-2026` and `eddsa-jcs-2026` cryptosuites, the
+encoding of an Ed448 456-bit secret key MUST start with the two-byte prefix
+`0x9126` (the varint expression of `0x1311`, the `ed448-priv` Multicodec value
+[[MULTICODEC]]), followed by the 57-byte secret key data. The resulting 59-byte
+value MUST then be encoded using the base-58-btc alphabet, according to the
+<a data-cite="CID#multibase-0">Multibase section</a> of [[[CID]]], and then
+prepended with the base-58-btc Multibase header (`z`). Any other encoding MUST
+NOT be allowed.
+          </p>
+
+          <p class="note">
+The <a data-cite="CID#Multikey">Multikey section</a> of [[[CID]]] does not
+define header values for Ed448 keys. As permitted by that section, this
+specification defines the Ed448 public and secret key header values above.
           </p>
 
           <p class="advisement">
@@ -369,7 +408,8 @@ of [[VC-DATA-INTEGRITY]] with the following restrictions.
 The `type` property MUST be `DataIntegrityProof`.
           </p>
           <p>
-The `cryptosuite` property of the proof MUST be `eddsa-rdfc-2022` or `eddsa-jcs-2022`.
+The `cryptosuite` property of the proof MUST be `eddsa-rdfc-2022`,
+`eddsa-jcs-2022`, `eddsa-2026`, or `eddsa-jcs-2026`.
           </p>
           <p>
 The `proofValue` property of the proof MUST be a detached EdDSA signature
@@ -422,32 +462,57 @@ that use the Edwards-Curve Digital Signature Algorithm.
         <p>
 The EdDSA cryptosuites defined in this specification make use of 
 [[[VC-DATA-INTEGRITY-1.1#CryptosuiteCommonAlgorithms]]] from the 
-[[!VC-DATA-INTEGRITY-1.1]] specification. All EdDSA cryptosuites make use of the 
-Edwards-Curve Digital Signature Algorithm (EdDSA) [[RFC8032]], using the 
-`Ed25519` variant (Pure EdDSA) and the corresponding verification algorithm for 
-the Edwards-Curve Digital Signature Algorithm (EdDSA) [[RFC8032]], using the 
-`Ed25519` variant (Pure EdDSA).
+[[!VC-DATA-INTEGRITY-1.1]] specification. All EdDSA cryptosuites make use of the
+Edwards-Curve Digital Signature Algorithm (EdDSA) [[RFC8032]] [[FIPS-186-5]] and
+its corresponding verification algorithm, using the Pure EdDSA form of one of
+two variants:
         </p>
+        <ul>
+          <li>
+The `eddsa-rdfc-2022` and `eddsa-jcs-2022` cryptosuites use the `Ed25519`
+variant (Pure EdDSA) and the SHA-256 (SHA-2 with 256-bit output) cryptographic
+hashing algorithm [[RFC6234]]. This corresponds to a |hashName| parameter of
+`SHA-256` for use in [[[VC-DATA-INTEGRITY-1.1#CryptosuiteCommonAlgorithms]]].
+          </li>
+          <li>
+The `eddsa-2026` and `eddsa-jcs-2026` cryptosuites use the `Ed448`
+variant (Pure EdDSA, with an empty context string; the pre-hashed `Ed448ph`
+variant is not used) and the SHA-512 (SHA-2 with 512-bit output) cryptographic
+hashing algorithm [[RFC6234]]. This corresponds to a |hashName| parameter of
+`SHA-512` for use in [[[VC-DATA-INTEGRITY-1.1#CryptosuiteCommonAlgorithms]]].
+These cryptosuites only support `Ed448`; they do not support `Ed25519`.
+          </li>
+        </ul>
         <p>
-All EdDSA cryptosuites defined in this specification utilize the SHA-256 (SHA-2 
-with 256-bit output) cryptographic hashing algorithm [[RFC6234]]. This 
-corresponds to  a |hashName| parameter of `SHA-256` for use in  
-[[[VC-DATA-INTEGRITY-1.1#CryptosuiteCommonAlgorithms]]]. Furthermore, all EdDSA
-cryptosuites utilize <a data-cite="CID#multibase-0">
-base58-btc-encoded Multibase value</a> for their proof, hence the |proofEncoding| 
-parameter is set to `base58` in 
+All EdDSA cryptosuites utilize <a data-cite="CID#multibase-0">
+base58-btc-encoded Multibase value</a> for their proof, hence the |proofEncoding|
+parameter is set to `base58` in
 [[[VC-DATA-INTEGRITY-1.1#CryptosuiteCommonAlgorithms]]].
         </p>
-        <p  class="note">
-The above cryptographic hash function is specifically different from that used
-internally by the `Ed25519` signature scheme, which is SHA-512. This choice was
-dictated by the overall security strength of the signature algorithm and does
-not change the hash used by the signature scheme internally.
-
+        <p class="note">
+The above cryptographic hash functions are specifically different from those
+used internally by the signature schemes: `Ed25519` uses SHA-512 internally and
+`Ed448` uses SHAKE256 internally. These choices were dictated by the overall
+security strength of the signature algorithms and do not change the hash used
+by the signature schemes internally.
         </p>
         <p class="note">
-The raw private key size for this algorithm is 32 bytes, the raw public key 
-size is 32 bytes, and the length of the raw signature is 64 bytes.
+SHA-512 was chosen for the `Ed448` cryptosuites so that the hash function does
+not reduce the security strength of the signature algorithm. `Ed448` is
+intended to provide approximately 224 bits of security strength [[FIPS-186-5]]
+[[RFC8032]]. When a hash function and a digital signature algorithm are used
+together, the security strength of the combination is determined by the weaker
+of the two [[NIST-SP-800-57-Part-1]]. SHA-384 provides 192 bits of collision
+resistance and would therefore limit the combination to 192 bits, while SHA-512
+provides 256 bits of collision resistance. `Ed448` is a classical (not
+quantum-resistant) algorithm and is not assigned a post-quantum security
+category.
+        </p>
+        <p class="note">
+For `Ed25519`, the raw private key size is 32 bytes, the raw public key size is
+32 bytes, and the length of the raw signature is 64 bytes. For `Ed448`, the raw
+private key size is 57 bytes, the raw public key size is 57 bytes, and the
+length of the raw signature is 114 bytes.
         </p>
         <p>
 Supporting both Universal RDF Dataset Canonicalization Algorithm [[RDF-CANON]],
@@ -475,17 +540,32 @@ family of EdDSA cryptosuites given in [[[#EdDSASuiteTable]]].
             <tr>
               <td>`eddsa-jcs-2022`</td>
               <td>JCS</td>
-              <td>Edwards-Curve Digital Signature Algorithm (EdDSA) [[RFC8032]], using the 
+              <td>Edwards-Curve Digital Signature Algorithm (EdDSA) [[RFC8032]], using the
 `Ed25519` variant (Pure EdDSA)</td>
               <td>SHA-256</td>
+            </tr>
+            <tr>
+              <td>`eddsa-2026`</td>
+              <td>RDFC</td>
+              <td>Edwards-Curve Digital Signature Algorithm (EdDSA) [[RFC8032]], using the
+`Ed448` variant (Pure EdDSA)</td>
+              <td>SHA-512</td>
+            </tr>
+            <tr>
+              <td>`eddsa-jcs-2026`</td>
+              <td>JCS</td>
+              <td>Edwards-Curve Digital Signature Algorithm (EdDSA) [[RFC8032]], using the
+`Ed448` variant (Pure EdDSA)</td>
+              <td>SHA-512</td>
             </tr>
           </tbody>
         </table>
         <p>
-The `eddsa-jcs-2022` cryptosuite sets the |injectContext| and |hoistContext|
-parameters of [[[VC-DATA-INTEGRITY-1.1#CryptosuiteCommonAlgorithms]]] to
-`true`. The `eddsa-rdfc-2022` cryptosuite leaves both parameters at their
-default value of `false`.
+The `eddsa-jcs-2022` and `eddsa-jcs-2026` cryptosuites set the |injectContext|
+and |hoistContext| parameters of
+[[[VC-DATA-INTEGRITY-1.1#CryptosuiteCommonAlgorithms]]] to `true`. The
+`eddsa-rdfc-2022` and `eddsa-2026` cryptosuites leave both parameters at
+their default value of `false`.
         </p>
 
       </section>
@@ -509,7 +589,8 @@ Initialize |cryptosuite| to an empty [=struct=].
 If |options|.|type| does not equal `DataIntegrityProof`, return |cryptosuite|.
           </li>
           <li>
-If |options|.|cryptosuite| is `eddsa-rdfc-2022` or `eddsa-jcs-2022` then:
+If |options|.|cryptosuite| is `eddsa-rdfc-2022`, `eddsa-jcs-2022`,
+`eddsa-2026`, or `eddsa-jcs-2026` then:
             <ol class="algorithm">
               <li>
 Set the values of the parameters `canonScheme`, `hashName`, `sigFunc`,
@@ -1112,6 +1193,22 @@ to include all verification checks. Implementers are recommended to test the
 Ed25519 library they are using against the test vectors of [[Taming_EdDSAs]].
           </p>
         </section>
+      </section>
+
+      <section class="informative">
+        <h3>Security Properties of Ed448 Implementations</h3>
+        <p>
+The `eddsa-2026` and `eddsa-jcs-2026` cryptosuites use Ed448 signatures
+(EdDSA algorithm with edwards448 curve), which are intended to provide
+approximately 224 bits of security strength [[FIPS-186-5]], compared to
+approximately 128 bits for Ed25519. The analysis and test vectors of
+[[Taming_EdDSAs]] and [[Provable_Ed25519]] referenced in the previous section
+address Ed25519. As with Ed25519, the security properties achieved by an Ed448
+implementation depend on the validation checks it performs during signature
+verification. Implementers are advised to use an Ed448 library that performs
+<strong>all</strong> of the verification checks specified in [[RFC8032]] or
+[[FIPS-186-5]].
+        </p>
       </section>
 
     </section>
@@ -1811,6 +1908,235 @@ option document.
         data-include="TestVectors/eddsa-jcs-2022/signedJCS.json" data-include-format="text"></pre>
       </section>
       <section>
+        <h3>Representation: eddsa-2026</h3>
+        <p>
+The signer needs to generate an Ed448 private/public key pair with the private
+key used for signing and the public key made available for verification. The
+representation of the public key and the representation of the private key
+are shown below.
+        </p>
+        <pre class="example nohighlight" title="Ed448 Private and Public keys for Signature">
+{
+  publicKeyMultibase: "z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm",
+  secretKeyMultibase: "z6q1RP2QoyVweucgWynhBDap2TCiGbDDZVSze2V5sy1Xhmmzei2YuoKbDdu4E9V6rwaV7K4vqX98ARfFde"
+}
+        </pre>
+
+        <p>
+Signing begins with a credential without an attached proof, which is converted
+to canonical form, and then hashed with SHA-512, as shown in the following
+three examples.
+        </p>
+
+        <pre class="example nohighlight" title="Credential without Proof" data-include="TestVectors/unsigned.json"
+        data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Canonical Credential without Proof" data-include="TestVectors/eddsa-2026/canonDocEd448RDFC.txt"
+        data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="SHA-512 Hash of Canonical Credential without Proof (hex)"
+        data-include="TestVectors/eddsa-2026/docHashEd448RDFC.txt" data-include-format="text"></pre>
+
+        <p>
+The next step is to take the proof options document, convert it to canonical
+form, and obtain its SHA-512 hash, as shown in the next three examples.
+        </p>
+
+        <pre class="example nohighlight" title="Proof Options Document"
+        data-include="TestVectors/eddsa-2026/proofConfigEd448RDFC.json" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Canonical Proof Options Document"
+        data-include="TestVectors/eddsa-2026/proofCanonEd448RDFC.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="SHA-512 Hash of Canonical Proof Options Document (hex)"
+        data-include="TestVectors/eddsa-2026/proofHashEd448RDFC.txt" data-include-format="text"></pre>
+
+        <p>
+Finally, we concatenate the hash of the proof options followed by the hash of
+the credential without proof, use the private key with the combined hash to
+compute the Ed448 signature, and then base58-btc encode the signature.
+        </p>
+
+        <pre class="example nohighlight" title="Combine hashes of Proof Options and Credential (hex)"
+        data-include="TestVectors/eddsa-2026/combinedHashEd448RDFC.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Ed448 Signature of Combined Hashes (hex)"
+        data-include="TestVectors/eddsa-2026/sigHexEd448RDFC.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Ed448 Signature of Combined Hashes base58-btc"
+        data-include="TestVectors/eddsa-2026/sigBTC58Ed448RDFC.txt" data-include-format="text"></pre>
+
+        <p>Assemble the signed credential with the following two steps:</p>
+        <ol>
+          <li>
+Add the <code>proofValue</code> field with the previously computed base58-btc
+value to the proof options document.
+          </li>
+          <li>
+Set the <code>proof</code> field of the credential to the augmented proof
+option document.
+          </li>
+        </ol>
+
+        <pre class="example nohighlight" title="Signed Credential"
+        data-include="TestVectors/eddsa-2026/signedEd448RDFC.json" data-include-format="text"></pre>
+      </section>
+      <section>
+        <h3>Enhanced Example for Representation: eddsa-2026</h3>
+        <p>
+Here we again go through the steps of creating a credential signed with
+`eddsa-2026`, but with a more complicated input document. The
+representation of the public key and the representation of the private key
+are shown below.
+        </p>
+        <pre class="example nohighlight" title="Ed448 Private and Public keys for Signature">
+{
+  publicKeyMultibase: "z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm",
+  secretKeyMultibase: "z6q1RP2QoyVweucgWynhBDap2TCiGbDDZVSze2V5sy1Xhmmzei2YuoKbDdu4E9V6rwaV7K4vqX98ARfFde"
+}
+        </pre>
+
+        <p>
+Signing begins with a credential without an attached proof, which is converted
+to canonical form, and then hashed with SHA-512, as shown in the following
+three examples.
+        </p>
+
+        <pre class="example nohighlight" title="Employment Authorization Credential without Proof" data-include="TestVectors/employmentAuth.json"
+        data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Canonical Employment Authorization Credential without Proof" data-include="TestVectors/eddsa-2026/employ/canonDocEd448RDFC.txt"
+        data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="SHA-512 Hash of Canonical Employment Authorization Credential without Proof (hex)"
+        data-include="TestVectors/eddsa-2026/employ/docHashEd448RDFC.txt" data-include-format="text"></pre>
+
+        <p>
+The next step is to take the proof options document, convert it to canonical
+form, and obtain its SHA-512 hash, as shown in the next three examples.
+        </p>
+
+        <pre class="example nohighlight" title="Proof Options Document"
+        data-include="TestVectors/eddsa-2026/employ/proofConfigEd448RDFC.json" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Canonical Proof Options Document"
+        data-include="TestVectors/eddsa-2026/employ/proofCanonEd448RDFC.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="SHA-512 Hash of Canonical Proof Options Document (hex)"
+        data-include="TestVectors/eddsa-2026/employ/proofHashEd448RDFC.txt" data-include-format="text"></pre>
+
+        <p>
+Finally, we concatenate the hash of the proof options followed by the hash of
+the credential without proof, use the private key with the combined hash to
+compute the Ed448 signature, and then base58-btc encode the signature.
+        </p>
+
+        <pre class="example nohighlight" title="Combine hashes of Proof Options and Credential (hex)"
+        data-include="TestVectors/eddsa-2026/employ/combinedHashEd448RDFC.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Ed448 Signature of Combined Hashes (hex)"
+        data-include="TestVectors/eddsa-2026/employ/sigHexEd448RDFC.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Ed448 Signature of Combined Hashes base58-btc"
+        data-include="TestVectors/eddsa-2026/employ/sigBTC58Ed448RDFC.txt" data-include-format="text"></pre>
+
+        <p>Assemble the signed credential with the following two steps:</p>
+        <ol>
+          <li>
+Add the <code>proofValue</code> field with the previously computed base58-btc
+value to the proof options document.
+          </li>
+          <li>
+Set the <code>proof</code> field of the credential to the augmented proof
+option document.
+          </li>
+        </ol>
+
+        <pre class="example nohighlight" title="Signed Employment Authorization Credential"
+        data-include="TestVectors/eddsa-2026/employ/signedEd448RDFC.json" data-include-format="text"></pre>
+      </section>
+      <section>
+        <h3>Representation: eddsa-jcs-2026</h3>
+        <p>
+The signer needs to generate an Ed448 private/public key pair with the private
+key used for signing and the public key made available for verification. The
+representation of the public key and the representation of the private key
+are shown below.
+        </p>
+        <pre class="example nohighlight" title="Ed448 Private and Public keys for Signature">
+{
+  publicKeyMultibase: "z6GPRn5vcyAJ8GdXGi3cparZWK7QfnAbV9g3WD9nvVpxupiFzCK9g965RXpXcNDa4U7DaheLzKxymjCMFm",
+  secretKeyMultibase: "z6q1RP2QoyVweucgWynhBDap2TCiGbDDZVSze2V5sy1Xhmmzei2YuoKbDdu4E9V6rwaV7K4vqX98ARfFde"
+}
+        </pre>
+
+        <p>
+Signing begins with a credential without an attached proof, which is converted
+to canonical form, and then hashed with SHA-512, as shown in the following
+three examples.
+        </p>
+
+        <pre class="example nohighlight" title="Credential without Proof" data-include="TestVectors/unsigned.json"
+        data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Canonical Credential without Proof" data-include="TestVectors/eddsa-jcs-2026/canonDocEd448JCS.txt"
+        data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="SHA-512 Hash of Canonical Credential without Proof (hex)"
+        data-include="TestVectors/eddsa-jcs-2026/docHashEd448JCS.txt" data-include-format="text"></pre>
+
+        <p>
+The next step is to take the proof options document, convert it to canonical
+form, and obtain its SHA-512 hash, as shown in the next three examples.
+        </p>
+
+        <pre class="example nohighlight" title="Proof Options Document"
+        data-include="TestVectors/eddsa-jcs-2026/proofConfigEd448JCS.json" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Canonical Proof Options Document"
+        data-include="TestVectors/eddsa-jcs-2026/proofCanonEd448JCS.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="SHA-512 Hash of Canonical Proof Options Document (hex)"
+        data-include="TestVectors/eddsa-jcs-2026/proofHashEd448JCS.txt" data-include-format="text"></pre>
+
+        <p>
+Finally, we concatenate the hash of the proof options followed by the hash of
+the credential without proof, use the private key with the combined hash to
+compute the Ed448 signature, and then base58-btc encode the signature.
+        </p>
+
+        <pre class="example nohighlight" title="Combine hashes of Proof Options and Credential (hex)"
+        data-include="TestVectors/eddsa-jcs-2026/combinedHashEd448JCS.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Ed448 Signature of Combined Hashes (hex)"
+        data-include="TestVectors/eddsa-jcs-2026/sigHexEd448JCS.txt" data-include-format="text"></pre>
+
+        <pre class="example nohighlight" title="Ed448 Signature of Combined Hashes base58-btc"
+        data-include="TestVectors/eddsa-jcs-2026/sigBTC58Ed448JCS.txt" data-include-format="text"></pre>
+
+        <p>
+Assemble the signed credential with the following three steps:
+        </p>
+        <ol>
+          <li>
+Add the <code>proofValue</code> field with the previously computed base58-btc
+value to the proof options document.
+          </li>
+          <li>
+Set the proof options <code>@context</code> field to the value of the
+<var>unsecuredDocument.@context</var>, since `eddsa-jcs-2026` sets
+|injectContext| to `true`.
+          </li>
+          <li>
+Set the <code>proof</code> field of the credential to the augmented proof
+option document.
+          </li>
+        </ol>
+
+        <pre class="example nohighlight" title="Signed Credential"
+        data-include="TestVectors/eddsa-jcs-2026/signedEd448JCS.json" data-include-format="text"></pre>
+      </section>
+      <section>
         <h3>Representation: Ed25519Signature2020</h3>
         <p>
 The signer needs to generate a private/public key pair with the private key used
@@ -2042,6 +2368,20 @@ to produce the final signed document as shown below.
 This section contains the substantive changes that have been made to this
 specification over time.
       </p>
+
+      <p>
+Changes since the
+<a href="https://www.w3.org/TR/2025/REC-vc-di-eddsa-20250515/">
+Recommendation</a>:
+      </p>
+
+      <ul>
+        <li>
+Add the `eddsa-2026` and `eddsa-jcs-2026` cryptosuites, which use Ed448
+signatures with the SHA-512 hash function, along with the corresponding
+Multikey encodings, security considerations, and test vectors.
+        </li>
+      </ul>
 
       <p>
 Changes since the
